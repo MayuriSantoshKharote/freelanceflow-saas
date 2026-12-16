@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  // Allowed values: "FREE" | "PRO" (stored as String for SQLite + PostgreSQL portability)
+  plan         String    @default("FREE")
+  createdAt    DateTime  @default(now())
+
+  clients      Client[]
+  projects     Project[]
+  tasks        Task[]
+  timeLogs     TimeLog[]
+  invoices     Invoice[]
+}
+
+model Client {
+  id               String    @id @default(cuid())
+  ownerId          String
+  owner            User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name             String
+  email            String
+  phone            String?
+  defaultRateMinor Int
+  currency         String    @default("USD")
+  createdAt        DateTime  @default(now())
+
+  projects         Project[]
+  invoices         Invoice[]
+
+  @@index([ownerId])
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  title       String
+  description String?
+  // Allowed values: "ACTIVE" | "COMPLETED"
+  status      String    @default("ACTIVE")
+  budgetMinor Int
+  createdAt   DateTime  @default(now())
+
+  tasks       Task[]
+  timeLogs    TimeLog[]
+
+  @@index([ownerId])
+  @@index([ownerId, status])
+  @@index([clientId])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  dueDate     DateTime?
+  isCompleted Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  timeLogs    TimeLog[]
+
+  @@index([ownerId])
+  @@index([ownerId, isCompleted, dueDate])
+  @@index([projectId])
+}
+
+model TimeLog {
+  id                      String       @id @default(cuid())
+  ownerId                 String
+  owner                   User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  projectId               String
+  project                 Project      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  taskId                  String?
+  task                    Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  description             String?
+  startedAt               DateTime
+  endedAt                 DateTime?
+  durationSeconds         Int          @default(0)
+  hourlyRateMinorSnapshot Int
+  currencySnapshot        String       @default("USD")
+  invoiceId               String?
+  invoice                 Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  createdAt               DateTime     @default(now())
+
+  invoiceLine             InvoiceLine?
+
+  @@index([ownerId])
+  @@index([ownerId, endedAt])
+  @@index([projectId])
+  @@index([invoiceId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  ownerId        String
+  owner          User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  clientId       String
+  client         Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  invoiceNumber  String
+  idempotencyKey String
+  // Allowed values: "ISSUED" | "PAID" | "VOID"
+  status         String        @default("ISSUED")
+  totalMinor     Int
+  currency       String        @default("USD")
+  notes          String?
+  issuedAt       DateTime      @default(now())
+  paidAt         DateTime?
+  voidedAt       DateTime?
+  voidReason     String?
+
+  lines          InvoiceLine[]
+  timeLogs       TimeLog[]
+
+  @@unique([ownerId, invoiceNumber])
+  @@unique([ownerId, idempotencyKey])
+  @@index([ownerId, status])
+  @@index([clientId])
+}
+
+model InvoiceLine {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  timeLogId   String?  @unique
+  timeLog     TimeLog? @relation(fields: [timeLogId], references: [id], onDelete: SetNull)
+  description String
+  seconds     Int
+  rateMinor   Int
+  amountMinor Int
+
+  @@index([invoiceId])
+}

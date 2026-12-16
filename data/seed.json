@@ -1,0 +1,93 @@
+{
+  "users": [
+    {
+      "id": "U1",
+      "displayName": "Demo Alex"
+    },
+    {
+      "id": "U2",
+      "displayName": "Demo Sam"
+    }
+  ],
+  "clients": [
+    {
+      "id": "C1",
+      "ownerId": "U1",
+      "name": "Demo Client 1",
+      "hourlyRateMinor": 5000,
+      "currency": "USD",
+      "contact": "client1@example.invalid"
+    },
+    {
+      "id": "C2",
+      "ownerId": "U1",
+      "name": "Demo Client 2",
+      "hourlyRateMinor": 5000,
+      "currency": "USD",
+      "contact": "client2@example.invalid"
+    },
+    {
+      "id": "C3",
+      "ownerId": "U2",
+      "name": "Demo Client 3",
+      "hourlyRateMinor": 5000,
+      "currency": "USD",
+      "contact": "client3@example.invalid"
+    }
+  ],
+  "projects": [
+    {
+      "id": "P1",
+      "ownerId": "U1",
+      "clientId": "C1",
+      "title": "Fictional design project",
+      "budgetMinor": 50000,
+      "currency": "USD"
+    },
+    {
+      "id": "P2",
+      "ownerId": "U1",
+      "clientId": "C2",
+      "title": "Fictional design project",
+      "budgetMinor": 50000,
+      "currency": "USD"
+    },
+    {
+      "id": "P3",
+      "ownerId": "U2",
+      "clientId": "C3",
+      "title": "Fictional design project",
+      "budgetMinor": 50000,
+      "currency": "USD"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "ownerId": "U1",
+      "projectId": "P1",
+      "title": "Prepare draft",
+      "dueDate": "2025-04-10"
+    }
+  ],
+  "timeLogs": [
+    {
+      "id": "TL1",
+      "ownerId": "U1",
+      "projectId": "P1",
+      "durationSeconds": 5400,
+      "hourlyRateMinor": 5000,
+      "currency": "USD",
+      "invoiceId": null
+    },
+    {
+      "id": "TL2",
+      "ownerId": "U2",
+      "projectId": "P3",
+      "durationSeconds": 1800,
+      "hourlyRateMinor": 5000,
+      "currency": "USD",
+      "invoiceId": null
+    }
+  ]
+}
