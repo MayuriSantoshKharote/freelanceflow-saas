@@ -12,7 +12,7 @@ model User {
   email        String    @unique
   name         String
   passwordHash String
-  // Allowed values: "FREE" | "PRO" (stored as String for SQLite + PostgreSQL portability)
+  // Allowed values: free & pro (stored as String for SQLite and PostgreSQL portability)
   plan         String    @default("FREE")
   createdAt    DateTime  @default(now())
 
