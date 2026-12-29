@@ -21,7 +21,7 @@ function signAuthToken(user) {
 function setAuthCookie(res, token) {
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: IS_PROD ? 'none' : 'lax',
     secure: IS_PROD,
     path: '/',
     maxAge: COOKIE_MAX_AGE_MS,
@@ -31,7 +31,7 @@ function setAuthCookie(res, token) {
 function clearAuthCookie(res) {
   res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: IS_PROD ? 'none' : 'lax',
     secure: IS_PROD,
     path: '/',
   });
