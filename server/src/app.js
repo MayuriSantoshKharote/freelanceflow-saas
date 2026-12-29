@@ -18,6 +18,8 @@ const analyticsRoutes = require('./routes/analytics');
 
 function createApp() {
   const app = express();
+  // Required on Render (and other reverse proxies) for express-rate-limit
+  app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use(
